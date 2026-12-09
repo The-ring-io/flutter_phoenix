@@ -6,13 +6,15 @@ import 'package:flutter_phoenix/flutter_phoenix.dart';
 void main() {
   runApp(
     /// 1. Wrap your App widget in the Phoenix widget
-    Phoenix(
+    const Phoenix(
       child: App(),
     ),
   );
 }
 
 class App extends StatelessWidget {
+  const App({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
