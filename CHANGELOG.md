@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-09
+- Requires Dart SDK 3.0.0 and Flutter 3.10.0 minimum
+- `Phoenix.rebirth()` works without a `context` and restarts every mounted `Phoenix`
+- `Phoenix.rebirth(context)` restarts the nearest `Phoenix` above `context`, or every mounted `Phoenix` when there is none instead of throwing
+- Calling `rebirth` while the tree is building waits for the frame to end instead of throwing
+- Added a `const` constructor to `Phoenix`
+- Removed the unused `lib/generated/i18n.dart`, which no longer compiles on current Flutter
+
 ## [1.1.1] - 2023-03-20
 - Incremented the minimum dart version required
 - Removed non-tested / non-compatible platforms from the platform badges
