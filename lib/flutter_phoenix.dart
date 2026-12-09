@@ -1,12 +1,16 @@
 library flutter_phoenix;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// Wrap your root App widget in this widget and call [Phoenix.rebirth] to restart your app.
 class Phoenix extends StatefulWidget {
   final Widget child;
 
-  const Phoenix({required this.child, super.key});
+  const Phoenix({
+    required this.child,
+    super.key,
+  });
 
   /// Restarts the nearest [Phoenix] above [context].
   ///
@@ -40,10 +44,26 @@ class _PhoenixState extends State<Phoenix> {
     super.dispose();
   }
 
-  void _restart() => setState(() => _key = UniqueKey());
+  void _restart() {
+    final binding = WidgetsBinding.instance;
+
+    // Marking an ancestor dirty mid-frame or mid-build throws, so wait for the frame end.
+    // `debugBuilding` is debug-only, like that assertion.
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks ||
+        binding.buildOwner!.debugBuilding) {
+      binding
+        ..addPostFrameCallback((_) => _restart())
+        ..ensureVisualUpdate();
+    } else if (mounted) {
+      setState(() => _key = UniqueKey());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return KeyedSubtree(key: _key, child: widget.child);
+    return KeyedSubtree(
+      key: _key,
+      child: widget.child,
+    );
   }
 }

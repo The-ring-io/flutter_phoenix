@@ -59,6 +59,55 @@ void main() {
     expect(probe(a), isNot(same(rebornA)));
     expect(probe(b), isNot(same(initialB)));
   });
+
+  testWidgets('rebirth during build remounts on the next frame',
+      (tester) async {
+    var builds = 0;
+    await tester.pumpWidget(
+      Phoenix(
+        child: Builder(
+          builder: (context) {
+            if (builds++ == 0) Phoenix.rebirth(context);
+            return const _Probe();
+          },
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final initial = tester.state(find.byType(_Probe));
+
+    await tester.pump();
+    expect(tester.state(find.byType(_Probe)), isNot(same(initial)));
+  });
+
+  testWidgets('rebirth during a build outside a frame remounts later',
+      (tester) async {
+    var armed = false;
+    late StateSetter markDirty;
+    await tester.pumpWidget(
+      Phoenix(
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            markDirty = setState;
+            if (armed) {
+              armed = false;
+              Phoenix.rebirth(context);
+            }
+            return const _Probe();
+          },
+        ),
+      ),
+    );
+    final initial = tester.state(find.byType(_Probe));
+
+    armed = true;
+    markDirty(() {});
+    tester.binding.buildOwner!.buildScope(tester.binding.rootElement!);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(_Probe)), isNot(same(initial)));
+  });
 }
 
 class _Probe extends StatefulWidget {
