@@ -110,7 +110,7 @@ class MainScreen extends StatelessWidget {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.red,
-                    primary: Colors.white,
+                    foregroundColor: Colors.white,
                   ),
                   child: const Text('Phoenix.rebirth(context);'),
 
