@@ -2,6 +2,11 @@
 
 Easily restart your application from scratch, losing any previous state.
 
+# Flutter 3.10
+
+From 1.2.0 and onwards, flutter_phoenix requires Dart SDK 3.0.0 and Flutter 3.10.0 minimum.
+If you want to keep using flutter_phoenix but cannot migrate to Flutter 3.10 yet, use the version 1.1.1 instead.
+
 # Flutter 3.0 
 
 From 1.1.0 and onwards, flutter_phoenix is targeting SDK 2.17.0 minimum.
@@ -32,6 +37,12 @@ Call the `rebirth` static method when you want to restart your application (rebu
 
 ```dart
 Phoenix.rebirth(context);
+```
+
+With a `context`, the nearest `Phoenix` above it restarts. Without one (for example from a service), every mounted `Phoenix` restarts.
+
+```dart
+Phoenix.rebirth();
 ```
 
 >**Disclaimer :** 
